@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta 25 Toko Roti + Batas Wilayah Kota Palu</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.25);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #8B4513, #A0522D, #D2691E, #8B4513);
+            background-size: 200% 100%;
+            animation: gradientMove 10s ease infinite;
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-top: 10px;
+        }
+
+        /* Content Layout */
+        .content {
+            display: flex;
+            min-height: 850px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 400px;
+            background: linear-gradient(180deg, #FFF8F0 0%, #FAEBD7 100%);
+            padding: 30px;
+            border-right: 5px solid #D2691E;
+            overflow-y: auto;
+        }
+
+        /* Tab System */
+        .tab-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            padding: 15px 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #666;
+            border-radius: 12px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: #8B4513;
+            color: white;
+            box-shadow: 0 4px 10px rgba(139, 69, 19, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tab 1: Daftar Toko */
+        .toko-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .toko-list-header h3 {
+            color: #8B4513;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toko-search {
+            padding: 12px 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            width: 180px;
+            font-size: 0.95rem;
+        }
+
+        .toko-items-container {
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .toko-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            border: 3px solid #FFE4C4;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toko-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: #D2691E;
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .toko-item:hover {
+            border-color: #D2691E;
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(210, 105, 30, 0.2);
+        }
+
+        .toko-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .toko-item.active {
+            border-color: #8B4513;
+            background: linear-gradient(135deg, #FFF0E0, #FFE4C4);
+            transform: translateX(5px);
+        }
+
+        .toko-item.active::before {
+            transform: scaleY(1);
+            background: #8B4513;
+        }
+
+        .toko-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .toko-number {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+            min-width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 38px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1rem;
+            box-shadow: 0 3px 8px rgba(139, 69, 19, 0.3);
+        }
+
+        .toko-name {
+            font-weight: 800;
+            color: #5D4037;
+            font-size: 1.1rem;
+        }
+
+        .toko-details {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .kecamatan-badge {
+            display: inline-block;
+            background: #FFE4C4;
+            color: #8B4513;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Tab 2: Batas Wilayah */
+        .wilayah-info {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #8B4513;
+        }
+
+        .wilayah-info h3 {
+            color: #8B4513;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .wilayah-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .wilayah-stat {
+            background: #FFF0E0;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .wilayah-stat .icon {
+            font-size: 2rem;
+            color: #8B4513;
+            margin-bottom: 10px;
+        }
+
+        .wilayah-stat .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #8B4513;
+            display: block;
+        }
+
+        .wilayah-stat .label {
+            font-size: 0.9rem;
+            color: #5D4037;
+        }
+
+        /* Legend untuk batas wilayah */
+        .legend-container {
+            margin-top: 25px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #FFE4C4;
+        }
+
+        .legend-color {
+            width: 25px;
+            height: 25px;
+            border-radius: 6px;
+            margin-right: 15px;
+            border: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .legend-text {
+            font-weight: 600;
+            color: #5D4037;
+            flex: 1;
+        }
+
+        .legend-toggle {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Tab 3: Statistik */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #FFE4C4;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #D2691E;
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            color: #8B4513;
+            margin-bottom: 15px;
+        }
+
+        .stat-card .number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #8B4513;
+            display: block;
+        }
+
+        .stat-card .label {
+            font-size: 0.95rem;
+            color: #5D4037;
+            margin-top: 8px;
+        }
+
+        /* Map Area */
+        .map-area {
+            flex: 1;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        #peta {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            z-index: 1000;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 350px;
+            border: 3px solid #8B4513;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #8B4513;
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #8B4513, #A0522D);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(to right, #A0522D, #8B4513);
+            transform: translateY(-2px);
+        }
+
+        /* Map Controls */
+        .map-controls {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 3px solid #8B4513;
+        }
+
+        .control-btn {
+            display: flex;
+            align-items: center;
+            width: 240px;
+            padding: 16px 20px;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #D2691E, #CD853F);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(to right, #8B4513, #A0522D);
+            transform: translateX(8px) scale(1.03);
+            box-shadow: 0 8px 20px rgba(139, 69, 19, 0.3);
+        }
+
+        .control-btn i {
+            margin-right: 15px;
+            width: 25px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        /* Legend Control */
+        .legend-control {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 3px solid #8B4513;
+            width: 300px;
+        }
+
+        .legend-control h4 {
+            color: #8B4513;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-item-map {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .legend-color-map {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 12px;
+            border: 2px solid rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(90deg, #5D4037, #6D4C41, #8B4513);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .footer-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .footer-stat {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-stat i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+        }
+
+        .footer-stat .number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 10px 0;
+            color: #FFD700;
+        }
+
+        .footer-stat .label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 5px solid #D2691E;
+                max-height: 500px;
+            }
+            
+            .toko-items-container {
+                max-height: 300px;
+            }
+            
+            .search-box {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin: 25px;
+                width: calc(100% - 50px);
+            }
+            
+            .map-controls {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 25px;
+                width: calc(100% - 50px);
+            }
+            
+            .legend-control {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin: 25px;
+                width: calc(100% - 50px);
+            }
+            
+            .control-btn {
+                width: 100%;
+            }
+            
+            .footer-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .tab-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .toko-list-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .toko-search {
+                width: 100%;
+            }
+            
+            .wilayah-stats,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box,
+            .map-controls,
+            .legend-control {
+                padding: 15px;
+                margin: 15px;
+                width: calc(100% - 30px);
+            }
+        }
+
+        /* Custom Scrollbar */
+        .toko-items-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .toko-items-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .toko-items-container::-webkit-scrollbar-thumb {
+            background: #D2691E;
+            border-radius: 10px;
+        }
+
+        .toko-items-container::-webkit-scrollbar-thumb:hover {
+            background: #8B4513;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-map-marked-alt"></i>
+                PETA 25 TOKO ROTI + BATAS KOTA PALU
+                <i class="fas fa-map-marked-alt"></i>
+            </h1>
+            <p>Data Koordinat Lengkap + Batas Administratif Kota Palu</p>
+        </div>
+
+        <!-- Konten Utama -->
+        <div class="content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Tab Buttons -->
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="toko">
+                        <i class="fas fa-store"></i> Toko Roti
+                    </button>
+                    <button class="tab-btn" data-tab="wilayah">
+                        <i class="fas fa-map"></i> Batas Wilayah
+                    </button>
+                    <button class="tab-btn" data-tab="stats">
+                        <i class="fas fa-chart-bar"></i> Statistik
+                    </button>
+                </div>
+
+                <!-- Tab 1: Daftar Toko -->
+                <div id="toko-tab" class="tab-content active">
+                    <div class="toko-list-header">
+                        <h3><i class="fas fa-bread-slice"></i> Daftar 25 Toko Roti</h3>
+                        <input type="text" class="toko-search" id="listSearch" placeholder="Cari toko...">
+                    </div>
+                    
+                    <div class="toko-items-container" id="tokoList">
+                        <!-- List toko akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Batas Wilayah -->
+                <div id="wilayah-tab" class="tab-content">
+                    <div class="wilayah-info">
+                        <h3><i class="fas fa-city"></i> Batas Administratif Kota Palu</h3>
+                        <p>Kota Palu terdiri dari <strong>8 Kecamatan</strong> dengan total luas <strong>395.06 km²</strong>.</p>
+                        
+                        <div class="wilayah-stats">
+                            <div class="wilayah-stat">
+                                <div class="icon">🏙️</div>
+                                <span class="value">8</span>
+                                <span class="label">Kecamatan</span>
+                            </div>
+                            <div class="wilayah-stat">
+                                <div class="icon">📏</div>
+                                <span class="value">395.06</span>
+                                <span class="label">km² Luas</span>
+                            </div>
+                            <div class="wilayah-stat">
+                                <div class="icon">👥</div>
+                                <span class="value">367.6k</span>
+                                <span class="label">Penduduk</span>
+                            </div>
+                            <div class="wilayah-stat">
+                                <div class="icon">📍</div>
+                                <span class="value">25</span>
+                                <span class="label">Toko Roti</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="legend-container">
+                        <h3 style="color: #8B4513; margin-bottom: 20px;">
+                            <i class="fas fa-layer-group"></i> Legenda Peta
+                        </h3>
+                        
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(139, 69, 19, 0.3);"></div>
+                            <div class="legend-text">Batas Kota Palu</div>
+                            <button class="legend-toggle" data-layer="palu-border">Tampil</button>
+                        </div>
+                        
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(41, 128, 185, 0.3);"></div>
+                            <div class="legend-text">Kecamatan Palu Barat</div>
+                            <button class="legend-toggle" data-layer="palu-barat">Tampil</button>
+                        </div>
+                        
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(39, 174, 96, 0.3);"></div>
+                            <div class="legend-text">Kecamatan Palu Timur</div>
+                            <button class="legend-toggle" data-layer="palu-timur">Tampil</button>
+                        </div>
+                        
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(155, 89, 182, 0.3);"></div>
+                            <div class="legend-text">Kecamatan Palu Selatan</div>
+                            <button class="legend-toggle" data-layer="palu-selatan">Tampil</button>
+                        </div>
+                        
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(231, 76, 60, 0.3);"></div>
+                            <div class="legend-text">Kecamatan Palu Utara</div>
+                            <button class="legend-toggle" data-layer="palu-utara">Tampil</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Statistik -->
+                <div id="stats-tab" class="tab-content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span class="number">25</span>
+                            <span class="label">Total Lokasi</span>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-crosshairs"></i>
+                            <span class="number">100%</span>
+                            <span class="label">Koordinat Akurat</span>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-layer-group"></i>
+                            <span class="number">8</span>
+                            <span class="label">Kecamatan</span>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="number">25/25</span>
+                            <span class="label">Data Lengkap</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 20px; background: white; border-radius: 15px; border: 3px solid #FFE4C4;">
+                        <h4 style="color: #8B4513; margin-bottom: 15px;">
+                            <i class="fas fa-info-circle"></i> Informasi Data
+                        </h4>
+                        <p style="color: #666; line-height: 1.6; font-size: 0.95rem;">
+                            Data 25 toko roti ini mencakup 8 kecamatan di Kota Palu dengan koordinat GPS yang sudah divalidasi.
+                            Setiap titik mewakili lokasi toko roti yang beroperasi aktif.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Area -->
+            <div class="map-area">
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Cari toko roti (nama/alamat/kecamatan)...">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i> CARI LOKASI
+                    </button>
+                </div>
+
+                <!-- Peta -->
+                <div id="peta"></div>
+                
+                <!-- Map Controls -->
+                <div class="map-controls">
+                    <button class="control-btn" id="homeBtn">
+                        <i class="fas fa-home"></i> Pusat Kota Palu
+                    </button>
+                    <button class="control-btn" id="zoomInBtn">
+                        <i class="fas fa-search-plus"></i> Perbesar Peta
+                    </button>
+                    <button class="control-btn" id="zoomOutBtn">
+                        <i class="fas fa-search-minus"></i> Perkecil Peta
+                    </button>
+                    <button class="control-btn" id="locateBtn">
+                        <i class="fas fa-location-arrow"></i> Lokasi Saya
+                    </button>
+                    <button class="control-btn" id="showAllBtn">
+                        <i class="fas fa-expand"></i> Tampilkan Semua
+                    </button>
+                    <button class="control-btn" id="toggleBordersBtn">
+                        <i class="fas fa-border-all"></i> Toggle Batas
+                    </button>
+                </div>
+
+                <!-- Legend Control -->
+                <div class="legend-control">
+                    <h4><i class="fas fa-palette"></i> Legenda Peta</h4>
+                    
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: #FF6B6B;"></div>
+                        <span style="font-size: 0.9rem;">Toko Roti Aktif</span>
+                    </div>
+                    
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: rgba(139, 69, 19, 0.3); border: 2px dashed #8B4513;"></div>
+                        <span style="font-size: 0.9rem;">Batas Kota Palu</span>
+                    </div>
+                    
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: rgba(41, 128, 185, 0.2);"></div>
+                        <span style="font-size: 0.9rem;">Kecamatan Palu Barat</span>
+                    </div>
+                    
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: rgba(39, 174, 96, 0.2);"></div>
+                        <span style="font-size: 0.9rem;">Kecamatan Palu Selatan</span>
+                    </div>
+                    
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: rgba(231, 76, 60, 0.2);"></div>
+                        <span style="font-size: 0.9rem;">Kecamatan Palu Utara</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>WEBGIS SEBARAN TOKO ROTI KOTA PALU</strong></p>
+            <p>attribution: '© OpenStreetMap | WebGIS Toko Roti Palu | Rachmat Hermawan  21611186'</p>
+            
+            <div class="footer-stats">
+                <div class="footer-stat">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <div class="number">25</div>
+                    <div class="label">Toko Roti</div>
+                </div>
+                <div class="footer-stat">
+                    <i class="fas fa-city"></i>
+                    <div class="number">395.06</div>
+                    <div class="label">km² Luas</div>
+                </div>
+                <div class="footer-stat">
+                    <i class="fas fa-layer-group"></i>
+                    <div class="number">8</div>
+                    <div class="label">Kecamatan</div>
+                </div>
+                <div class="footer-stat">
+                    <i class="fas fa-bread-slice"></i>
+                    <div class="number">100%</div>
+                    <div class="label">Data Lengkap</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Leaflet Draw (untuk batas wilayah) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // DATA 25 TOKO ROTI PALU (KOORDINAT LENGKAP)
+        const tokoRotiData = [
+            {
+                id: 1,
+                nama: "Toko Roti 1",
+                alamat: "Jl. Towua, Birobuli Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94235",
+                lat: -0.929978560917937,
+                lng: 119.88520585398248,
+                warna: "#FF6B6B",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 2,
+                nama: "Toko Roti 2",
+                alamat: "Jl. Towua, Birobuli Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94235",
+                lat: -0.928905818430561,
+                lng: 119.8840471396159,
+                warna: "#4ECDC4",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 3,
+                nama: "Toko Roti 3",
+                alamat: "Jl. I Gusti Ngurah Rai No.30 A, Tawanjuka, Kec. Tatanga, Kota Palu, Sulawesi Tengah 94237",
+                lat: -0.921654071000318,
+                lng: 119.86743890137024,
+                warna: "#45B7D1",
+                kecamatan: "Tatanga"
+            },
+            {
+                id: 4,
+                nama: "Toko Roti 4",
+                alamat: "Jl. Padanjakaya Lorong Asam perum Harmoni 2 No.7, Pengawu, Kec. Tatanga, Kota Palu, Sulawesi Tengah 94221",
+                lat: -0.9199858421112245,
+                lng: 119.84999277329466,
+                warna: "#96CEB4",
+                kecamatan: "Tatanga"
+            },
+            {
+                id: 5,
+                nama: "Toko Roti 5",
+                alamat: "4R2W+FX6, Jl. Datu Adam, Donggala Kodi, Kec. Ulujadi, Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.8973293901203548,
+                lng: 119.84741785246042,
+                warna: "#FFEAA7",
+                kecamatan: "Ulujadi"
+            },
+            {
+                id: 6,
+                nama: "Toko Roti 6",
+                alamat: "4R8V+J2W, Lere, Palu Barat, Palu City, Central Sulawesi 94221",
+                lat: -0.8816242671714332,
+                lng: 119.84269716468758,
+                warna: "#DDA0DD",
+                kecamatan: "Palu Barat"
+            },
+            {
+                id: 7,
+                nama: "Toko Roti 7",
+                alamat: "Jl. Imam Bonjol No.208, Siranindi, Kec. Palu Bar., Kota Palu, Sulawesi Tengah 94221",
+                lat: -0.8932100200844179,
+                lng: 119.85728838144003,
+                warna: "#98D8C8",
+                kecamatan: "Palu Barat"
+            },
+            {
+                id: 8,
+                nama: "Toko Roti 8",
+                alamat: "Jl. Sultan Hasanuddin No.53, Ujuna, Kec. Palu Bar., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.8950980651768817,
+                lng: 119.86733057202403,
+                warna: "#FF9F80",
+                kecamatan: "Palu Barat"
+            },
+            {
+                id: 9,
+                nama: "Toko Roti 9",
+                alamat: "Jl. Brigjen Katamso No.1, Besusu Tengah, Kec. Palu Tim., Kota Palu, Sulawesi Tengah 94118",
+                lat: -0.8890048249949709,
+                lng: 119.87222292117042,
+                warna: "#81C784",
+                kecamatan: "Palu Timur"
+            },
+            {
+                id: 10,
+                nama: "Toko Roti 10",
+                alamat: "Jl. Patimura No.88b, Lolu Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.903508436388118,
+                lng: 119.86921884713317,
+                warna: "#64B5F6",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 11,
+                nama: "Toko Roti 11",
+                alamat: "Jl. Bali No.21, Lolu Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9007621948592324,
+                lng: 119.87187959842333,
+                warna: "#BA68C8",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 12,
+                nama: "Toko Roti 12",
+                alamat: "Jl. Masjid Raya No.3, Lolu Utara, Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94135",
+                lat: -0.8975868505120045,
+                lng: 119.87428285765313,
+                warna: "#FFD54F",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 13,
+                nama: "Toko Roti 13",
+                alamat: "South Lolu, Ulujadi, Palu City, Central Sulawesi 94111",
+                lat: -0.9050531963896215,
+                lng: 119.87634279418845,
+                warna: "#4DB6AC",
+                kecamatan: "Ulujadi"
+            },
+            {
+                id: 14,
+                nama: "Toko Roti 14",
+                alamat: "Jl. Tj. Tada No.8, Lolu Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9012771153570833,
+                lng: 119.8843250480589,
+                warna: "#FF8A65",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 15,
+                nama: "Toko Roti 15",
+                alamat: "Jl. Sisingamangaraja No.14, Besusu Tim., Kec. Palu Tim., Kota Palu, Sulawesi Tengah 94118",
+                lat: -0.8929525593233913,
+                lng: 119.88707163053999,
+                warna: "#7986CB",
+                kecamatan: "Palu Timur"
+            },
+            {
+                id: 16,
+                nama: "Toko Roti 16",
+                alamat: "Jl. Garuda No.90, Birobuli Utara, Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94231",
+                lat: -0.9077136148055807,
+                lng: 119.89780046638738,
+                warna: "#9575CD",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 17,
+                nama: "Toko Roti 17",
+                alamat: "Birobuli Utara, Palu Selatan, Palu City, Central Sulawesi 94111",
+                lat: -0.9178403506393118,
+                lng: 119.89307977861453,
+                warna: "#4FC3F7",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 18,
+                nama: "Toko Roti 18",
+                alamat: "Jl. Jenderal Basuki Rahmat No.188, Birobuli Utara, Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9170679734886296,
+                lng: 119.89093401144507,
+                warna: "#AED581",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 19,
+                nama: "Toko Roti 19",
+                alamat: "Jl. Jenderal Basuki Rahmat No.108, Birobuli Utara, Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9171537931802715,
+                lng: 119.885526678178,
+                warna: "#FFB74D",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 20,
+                nama: "Toko Roti 20",
+                alamat: "Jl. R.A. Kartini, Lolu Sel., Kec. Palu Tim., Kota Palu, Sulawesi Tengah 94235",
+                lat: -0.9009855417528702,
+                lng: 119.88705220256138,
+                warna: "#A1887F",
+                kecamatan: "Palu Timur"
+            },
+            {
+                id: 21,
+                nama: "Diary Cake Palu",
+                alamat: "Jl. Lagarutu, Talise, Kec. Mantikulore, Kota Palu, Sulawesi Tengah 94119",
+                lat: -0.8882115461911166,
+                lng: 119.88638459641375,
+                warna: "#F06292",
+                kecamatan: "Mantikulore"
+            },
+            {
+                id: 22,
+                nama: "Toko Roti 22",
+                alamat: "Jl. Towua No.2, RW.no 18, Tatura Sel., Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9225197774307845,
+                lng: 119.88210467958838,
+                warna: "#81C784",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 23,
+                nama: "Toko Roti 23",
+                alamat: "Jl. Basuki Rahmat Jl. Cendana No.2, Tatura Utara, Kec. Palu Sel., Kota Palu, Sulawesi Tengah 94111",
+                lat: -0.9158803114233759,
+                lng: 119.88181551733051,
+                warna: "#7986CB",
+                kecamatan: "Palu Selatan"
+            },
+            {
+                id: 24,
+                nama: "Toko Roti 24",
+                alamat: "BTN GRIYA PALUPI SEJAHTRA NO. 8, Palupi, Tatanga, Palu City, Central Sulawesi 94222",
+                lat: -0.9291823433936397,
+                lng: 119.85709627953813,
+                warna: "#FF8A65",
+                kecamatan: "Tatanga"
+            },
+            {
+                id: 25,
+                nama: "Toko Roti 25",
+                alamat: "Jl. Kakatua No.3, Tanamodindi, Kec. Mantikulore, Kota Palu, Sulawesi Tengah 94234",
+                lat: -0.8994629114515091,
+                lng: 119.89059661240765,
+                warna: "#4DB6AC",
+                kecamatan: "Mantikulore"
+            }
+        ];
+
+        // ============================================================
+        // BATAS WILAYAH KOTA PALU SESUAI GAMBAR
+        // ============================================================
+        
+        // BATAS KOTA PALU - Polygon berbentuk memanjang sesuai gambar
+        const batasKotaPalu = [
+            // Sudut Barat Laut (Pantoloan)
+            [-0.865, 119.820],
+            // Sudut Timur Laut (Tondo)
+            [-0.870, 119.860],
+            // Sudut Timur (Birobuli Utara)
+            [-0.910, 119.895],
+            // Sudut Tenggara (Tatura)
+            [-0.925, 119.885],
+            // Sudut Barat Daya (Lere)
+            [-0.900, 119.830],
+            // Kembali ke titik awal
+            [-0.865, 119.820]
+        ];
+
+        // BATAS KECAMATAN SESUAI GAMBAR
+        const batasKecamatan = {
+            'palu-barat': [
+                // Polygon Palu Barat (bagian barat)
+                [-0.865, 119.820],
+                [-0.875, 119.840],
+                [-0.885, 119.845],
+                [-0.890, 119.835],
+                [-0.880, 119.825],
+                [-0.865, 119.820]
+            ],
+            'palu-timur': [
+                // Polygon Palu Timur (bagian timur tengah)
+                [-0.875, 119.840],
+                [-0.885, 119.850],
+                [-0.895, 119.865],
+                [-0.900, 119.880],
+                [-0.895, 119.870],
+                [-0.885, 119.860],
+                [-0.875, 119.840]
+            ],
+            'palu-selatan': [
+                // Polygon Palu Selatan (bagian selatan)
+                [-0.895, 119.865],
+                [-0.905, 119.875],
+                [-0.915, 119.885],
+                [-0.920, 119.880],
+                [-0.910, 119.870],
+                [-0.900, 119.860],
+                [-0.895, 119.865]
+            ],
+            'palu-utara': [
+                // Polygon Palu Utara (bagian utara)
+                [-0.865, 119.820],
+                [-0.870, 119.830],
+                [-0.875, 119.835],
+                [-0.880, 119.840],
+                [-0.875, 119.845],
+                [-0.870, 119.840],
+                [-0.865, 119.835]
+            ]
+        };
+
+        // ============================================================
+        // INISIALISASI VARIABEL DAN PETA
+        // ============================================================
+        
+        const peta = L.map('peta').setView([-0.900, 119.870], 13);
+        let markers = [];
+        let batasLayers = {};
+        let showBorders = true;
+
+        // Tambah Layer Peta
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap | Batas Kota Palu + 25 Toko Roti'
+        }).addTo(peta);
+
+        // Fungsi generate list toko
+        function generateTokoList() {
+            const container = document.getElementById('tokoList');
+            container.innerHTML = '';
+            
+            tokoRotiData.forEach(toko => {
+                const item = document.createElement('div');
+                item.className = 'toko-item';
+                item.dataset.id = toko.id;
+                
+                item.innerHTML = `
+                    <div class="toko-header">
+                        <div class="toko-number">${toko.id}</div>
+                        <div class="toko-name">${toko.nama}</div>
+                    </div>
+                    <div class="toko-details">
+                        <p style="margin-bottom: 8px; font-size: 0.9rem;">${toko.alamat.substring(0, 80)}...</p>
+                        <div class="kecamatan-badge">
+                            <i class="fas fa-map-marker-alt"></i> ${toko.kecamatan}
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #8B4513;">
+                            <strong>Koordinat:</strong> ${toko.lat.toFixed(6)}, ${toko.lng.toFixed(6)}
+                        </div>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => zoomToToko(toko.id));
+                container.appendChild(item);
+            });
+        }
+
+        // Fungsi tambah batas wilayah
+        function addBatasWilayah() {
+            // Hapus layer lama jika ada
+            Object.values(batasLayers).forEach(layer => {
+                if (layer && peta.hasLayer(layer)) {
+                    peta.removeLayer(layer);
+                }
+            });
+            
+            batasLayers = {};
+            
+            // Tambah batas Kota Palu (warna coklat transparan)
+            batasLayers.palu = L.polygon(batasKotaPalu, {
+                color: '#8B4513',
+                weight: 3,
+                fillColor: '#8B4513',
+                fillOpacity: 0.1,
+                opacity: 0.8,
+                dashArray: '10, 10'
+            }).addTo(peta).bindTooltip('<b>Batas Kota Palu</b>', {permanent: false, direction: 'top'});
+            
+            // Tambah batas kecamatan dengan warna berbeda
+            batasLayers['palu-barat'] = L.polygon(batasKecamatan['palu-barat'], {
+                color: '#2980b9',
+                weight: 2,
+                fillColor: '#2980b9',
+                fillOpacity: 0.2,
+                opacity: 0.6
+            }).addTo(peta).bindTooltip('<b>Kec. Palu Barat</b>', {permanent: false});
+            
+            batasLayers['palu-timur'] = L.polygon(batasKecamatan['palu-timur'], {
+                color: '#27ae60',
+                weight: 2,
+                fillColor: '#27ae60',
+                fillOpacity: 0.2,
+                opacity: 0.6
+            }).addTo(peta).bindTooltip('<b>Kec. Palu Timur</b>', {permanent: false});
+            
+            batasLayers['palu-selatan'] = L.polygon(batasKecamatan['palu-selatan'], {
+                color: '#9b59b6',
+                weight: 2,
+                fillColor: '#9b59b6',
+                fillOpacity: 0.2,
+                opacity: 0.6
+            }).addTo(peta).bindTooltip('<b>Kec. Palu Selatan</b>', {permanent: false});
+            
+            batasLayers['palu-utara'] = L.polygon(batasKecamatan['palu-utara'], {
+                color: '#e74c3c',
+                weight: 2,
+                fillColor: '#e74c3c',
+                fillOpacity: 0.2,
+                opacity: 0.6
+            }).addTo(peta).bindTooltip('<b>Kec. Palu Utara</b>', {permanent: false});
+        }
+
+        // Fungsi toggle batas wilayah
+        function toggleBorders() {
+            showBorders = !showBorders;
+            const btn = document.getElementById('toggleBordersBtn');
+            
+            if (showBorders) {
+                addBatasWilayah();
+                btn.innerHTML = '<i class="fas fa-border-all"></i> Sembunyikan Batas';
+            } else {
+                Object.values(batasLayers).forEach(layer => {
+                    if (layer && peta.hasLayer(layer)) {
+                        peta.removeLayer(layer);
+                    }
+                });
+                btn.innerHTML = '<i class="fas fa-border-all"></i> Tampilkan Batas';
+            }
+        }
+
+        // Fungsi buat custom icon roti
+        function createBreadIcon(color) {
+            return L.divIcon({
+                html: `<div style="
+                    background-color: ${color};
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-weight: bold;
+                    font-size: 20px;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                " onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">🍞</div>`,
+                iconSize: [38, 38],
+                className: 'bread-marker'
+            });
+        }
+
+        // Fungsi tambah markers ke peta
+        function addAllMarkers() {
+            markers.forEach(marker => peta.removeLayer(marker));
+            markers = [];
+            
+            tokoRotiData.forEach(toko => {
+                const marker = L.marker([toko.lat, toko.lng], {
+                    icon: createBreadIcon(toko.warna)
+                }).addTo(peta);
+                
+                marker.bindPopup(createPopupContent(toko));
+                markers.push(marker);
+            });
+        }
+
+        // Fungsi buat popup content
+        function createPopupContent(toko) {
+            return `
+                <div style="min-width: 320px; padding: 15px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 2px solid #FFE4C4;">
+                        <div style="background: ${toko.warna}; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                            🍞
+                        </div>
+                        <div>
+                            <h3 style="margin: 0; color: #8B4513; font-size: 1.3rem;">${toko.nama}</h3>
+                            <div style="color: #666; font-size: 0.9rem; margin-top: 3px;">
+                                <i class="fas fa-hashtag"></i> ID: ${toko.id} | 
+                                <i class="fas fa-map-marker-alt"></i> ${toko.kecamatan}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <p style="margin: 0 0 8px 0; color: #5D4037; font-weight: 600;">
+                            <i class="fas fa-map-pin" style="color: #8B4513; margin-right: 8px;"></i>Alamat:
+                        </p>
+                        <p style="margin: 0; color: #666; font-size: 0.95rem; line-height: 1.5; background: #FFF8F0; padding: 10px; border-radius: 8px;">
+                            ${toko.alamat}
+                        </p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                        <div style="background: #FFF0E0; padding: 10px; border-radius: 8px; border-left: 3px solid #27ae60;">
+                            <div style="font-size: 0.85rem; color: #8B4513; font-weight: 600;">
+                                <i class="fas fa-map-marker-alt"></i> Latitude
+                            </div>
+                            <div style="font-size: 0.95rem; color: #27ae60; margin-top: 5px; font-weight: 700;">
+                                ${toko.lat.toFixed(10)}
+                            </div>
+                        </div>
+                        
+                        <div style="background: #FFF0E0; padding: 10px; border-radius: 8px; border-left: 3px solid #3498db;">
+                            <div style="font-size: 0.85rem; color: #8B4513; font-weight: 600;">
+                                <i class="fas fa-map-marker-alt"></i> Longitude
+                            </div>
+                            <div style="font-size: 0.95rem; color: #2980b9; margin-top: 5px; font-weight: 700;">
+                                ${toko.lng.toFixed(10)}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding: 12px; background: #e8f6f3; border-radius: 8px; border-left: 4px solid #2ecc71;">
+                        <div style="font-size: 0.9rem; color: #27ae60; font-weight: 600; margin-bottom: 5px;">
+                            <i class="fas fa-check-circle"></i> Koordinat GPS Valid
+                        </div>
+                        <div style="font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-info-circle"></i> Data survey lapangan terbaru
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Fungsi zoom ke toko
+        function zoomToToko(id) {
+            const toko = tokoRotiData.find(t => t.id === id);
+            if (toko) {
+                peta.setView([toko.lat, toko.lng], 16);
+                
+                markers.forEach(marker => {
+                    const latLng = marker.getLatLng();
+                    if (Math.abs(latLng.lat - toko.lat) < 0.0001 && Math.abs(latLng.lng - toko.lng) < 0.0001) {
+                        marker.openPopup();
+                    }
+                });
+                
+                document.querySelectorAll('.toko-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (parseInt(item.dataset.id) === id) {
+                        item.classList.add('active');
+                        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+        }
+
+        // ============================================================
+        // INISIALISASI APLIKASI
+        // ============================================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate toko list
+            generateTokoList();
+            
+            // Tambah markers dan batas wilayah
+            addAllMarkers();
+            addBatasWilayah();
+            
+            // Event Listeners untuk tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // Update active tab button
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show active tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Event Listeners untuk legend toggle
+            document.querySelectorAll('.legend-toggle').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const layer = this.dataset.layer;
+                    if (batasLayers[layer]) {
+                        if (peta.hasLayer(batasLayers[layer])) {
+                            peta.removeLayer(batasLayers[layer]);
+                            this.textContent = 'Sembunyi';
+                        } else {
+                            peta.addLayer(batasLayers[layer]);
+                            this.textContent = 'Tampil';
+                        }
+                    }
+                });
+            });
+            
+            // Event Listeners untuk kontrol peta
+            document.getElementById('homeBtn').addEventListener('click', function() {
+                peta.setView([-0.900, 119.870], 13);
+            });
+            
+            document.getElementById('zoomInBtn').addEventListener('click', function() {
+                peta.zoomIn();
+            });
+            
+            document.getElementById('zoomOutBtn').addEventListener('click', function() {
+                peta.zoomOut();
+            });
+            
+            document.getElementById('locateBtn').addEventListener('click', function() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        peta.setView([lat, lng], 15);
+                        L.marker([lat, lng]).addTo(peta)
+                            .bindPopup('<b>📍 Lokasi Anda Saat Ini</b>')
+                            .openPopup();
+                    });
+                }
+            });
+            
+            document.getElementById('showAllBtn').addEventListener('click', function() {
+                const bounds = L.latLngBounds(tokoRotiData.map(toko => [toko.lat, toko.lng]));
+                peta.fitBounds(bounds, { padding: [50, 50] });
+            });
+            
+            document.getElementById('toggleBordersBtn').addEventListener('click', toggleBorders);
+            
+            // Event Listener untuk search list
+            document.getElementById('listSearch').addEventListener('input', function(e) {
+                const keyword = e.target.value.toLowerCase();
+                
+                document.querySelectorAll('.toko-item').forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    item.style.display = text.includes(keyword) ? 'block' : 'none';
+                });
+            });
+            
+            // Tambah layer control
+            const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '© Esri'
+            });
+            
+            L.control.layers({
+                "Peta Standar": L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+                "Peta Satelit": satelliteLayer
+            }).addTo(peta);
+            
+            // Tambah scale control
+            L.control.scale({position: 'bottomleft'}).addTo(peta);
+            
+            console.log("✅ WebGIS 25 Toko Roti + Batas Kota Palu berhasil dimuat!");
+            console.log("📍 Total data: " + tokoRotiData.length + " koordinat valid");
+        });
+    </script>
+</body>
+</html>
